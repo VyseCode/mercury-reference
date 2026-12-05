@@ -338,6 +338,8 @@ button { cursor: pointer; }
 .detail-list span { color: #8a97a6; font-size: 10px; }
 .detail-list strong { display: flex; align-items: center; gap: 6px; overflow: hidden; color: #50637a; font-size: 10px; font-weight: 590; text-align: right; text-overflow: ellipsis; }
 .reference-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px !important; }
+.detail-category-control { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.detail-category-control select { width: auto; min-width: 118px; height: 29px; padding: 0 7px; border: 1px solid #e1e6ed; border-radius: 5px; color: #50637a; background: #fff; font-size: 9px; }
 .detail-modal > .modal-actions { margin: 0 20px 18px; }
 .mobile-scrim { display: none; }
 @media (max-width: 1200px) {

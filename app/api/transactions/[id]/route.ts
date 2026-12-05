@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { apiAction } from "@/lib/http";
-import { ServiceError } from "@/lib/services";
+import { categorizeTransaction, ServiceError } from "@/lib/services";
 import { Transaction, Account } from "@/models";
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -11,4 +11,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const account = await Account.findOne({ key: transaction.accountKey }).lean();
     return { transaction, account };
   });
+}
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  return apiAction(async () => categorizeTransaction(id, await request.json()));
 }

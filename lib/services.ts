@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { Account, Card, Recipient, Statement, Transaction } from "@/models";
-import { cardSchema, recipientPatchSchema, recipientSchema, statementPatchSchema, transferSchema } from "@/lib/schemas";
+import { cardSchema, recipientPatchSchema, recipientSchema, statementPatchSchema, transactionCategorySchema, transferSchema } from "@/lib/schemas";
 
 export class ServiceError extends Error {
   status: number;
@@ -53,6 +53,14 @@ export async function listTransactions(search = "", category = "all") {
   return Transaction.find(query).sort({ date: -1 }).limit(200).lean();
 }
 
+export async function categorizeTransaction(id: string, input: unknown) {
+  if (!Types.ObjectId.isValid(id)) throw new ServiceError("Transaction not found.", 404);
+  const data = transactionCategorySchema.parse(input);
+  const transaction = await Transaction.findByIdAndUpdate(id, { category: data.category }, { returnDocument: "after", runValidators: true });
+  if (!transaction) throw new ServiceError("Transaction not found.", 404);
+  return transaction;
+}
+
 export async function createRecipient(input: unknown) {
   const data = recipientSchema.parse(input);
   const initials = data.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -61,7 +69,7 @@ export async function createRecipient(input: unknown) {
 export async function updateRecipient(id: string, input: unknown) {
   if (!Types.ObjectId.isValid(id)) throw new ServiceError("Payee not found.", 404);
   const data = recipientPatchSchema.parse(input);
-  const recipient = await Recipient.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+  const recipient = await Recipient.findByIdAndUpdate(id, data, { returnDocument: "after", runValidators: true });
   if (!recipient) throw new ServiceError("Payee not found.", 404);
   if (data.name) recipient.initials = data.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   await recipient.save();
@@ -98,7 +106,7 @@ export async function deleteCard(id: string) {
 export async function renameStatement(id: string, input: unknown) {
   if (!Types.ObjectId.isValid(id)) throw new ServiceError("Statement not found.", 404);
   const data = statementPatchSchema.parse(input);
-  const statement = await Statement.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+  const statement = await Statement.findByIdAndUpdate(id, data, { returnDocument: "after", runValidators: true });
   if (!statement) throw new ServiceError("Statement not found.", 404);
   return statement;
 }

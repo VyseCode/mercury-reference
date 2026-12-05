@@ -4,3 +4,4 @@ export const recipientSchema = z.object({ name: z.string().trim().min(2).max(80)
 export const recipientPatchSchema = recipientSchema.partial();
 export const cardSchema = z.object({ holder: z.string().trim().min(2).max(80), label: z.string().trim().min(2).max(40), kind: z.enum(["Virtual", "Physical"]).default("Virtual"), spendLimit: z.number().positive().max(100000).default(2500) });
 export const statementPatchSchema = z.object({ title: z.string().trim().min(3).max(80) });
+export const transactionCategorySchema = z.object({ category: z.enum(["Revenue", "Software", "Payroll", "Transfer", "Office", "Travel", "Contractors", "Rent", "Interest", "Insurance"]) });
